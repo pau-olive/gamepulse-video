@@ -115,7 +115,7 @@ python pipeline/video.py --motor silencio --escenas portada --segundos 6 --hilos
 # -> work/final.mp4 (6 s, 1920x1080, pista de audio en silencio)
 ```
 
-En un portátil normal tarda menos de un minuto (unos 5 fotogramas por segundo por navegador).
+Tarda entre medio minuto y dos minutos según la máquina (de 2 a 6 fotogramas por segundo por navegador).
 
 ## Uso
 
