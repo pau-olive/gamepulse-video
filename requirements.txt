@@ -1,0 +1,4 @@
+playwright>=1.40
+numpy>=1.24
+edge-tts>=6.1
+Pillow>=10.0

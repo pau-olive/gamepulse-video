@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Montserrat;font-weight:700;src:url(assets/Montserrat-Bold.ttf)}
+@font-face{font-family:Montserrat;font-weight:600;src:url(assets/Montserrat-SemiBold.ttf)}
+@font-face{font-family:Lato;font-weight:400;src:url(assets/Lato-Regular.ttf)}
+@font-face{font-family:Lato;font-weight:700;src:url(assets/Lato-Bold.ttf)}
+@font-face{font-family:Lato;font-weight:900;src:url(assets/Lato-Black.ttf)}
+html,body{margin:0;padding:0;background:#0c1628;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Lato,sans-serif;color:#eef3fb;
+ background:radial-gradient(ellipse 75% 70% at 50% 48%,#17305a 0%,#11223f 45%,#0b1527 100%)}
+#bgfx,#content,#chrome{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.h1{font-family:Montserrat;font-weight:700;letter-spacing:-.5px}
+.h2{font-family:Montserrat;font-weight:700;font-size:34px}
+.card{background:#15233f;border:2px solid;border-radius:22px;box-sizing:border-box;padding:26px 30px}
+.badge{font-family:Montserrat;font-weight:700;border-radius:999px;padding:8px 22px;white-space:nowrap}
+.pill{display:flex;align-items:center;gap:12px;background:#1a2a4a;border-radius:999px;padding:9px 20px 9px 10px;font-family:Montserrat;font-weight:600;font-size:22px;color:#dbe5f5}
+.pill:not(:has(.ptag)){padding-left:20px}
+.ptag{border-radius:999px;padding:4px 12px;color:#0c1628;font-weight:700;font-size:18px}
+.strip{display:flex;gap:7px}
+.sq{width:36px;height:36px;border-radius:9px;background:#1a2a4a;color:#7486a8;font-family:Montserrat;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
+.sq.done{background:#22365c;color:#c5d2ea}
+#sub{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;opacity:0}
+#sub>div{max-width:1560px;background:rgba(6,12,24,.86);border-radius:16px;padding:12px 30px 14px;font-family:Lato;font-weight:700;font-size:42px;line-height:1.28;text-align:center;color:#fff;box-shadow:0 8px 30px #0008}
+.mut{color:#93a4c3}.b{font-weight:700}
+.mono{font-family:"DejaVu Sans Mono",Consolas,monospace}
+.row{display:flex;align-items:center}
+.ic{display:flex}
+.shot{border-radius:16px;box-shadow:0 20px 60px #000a, 0 0 0 2px #2a3f66}
+</style></head><body>
+<div id="stage"><div id="bgfx"></div><div id="content"></div><div id="chrome"></div><div id="sub"><div></div></div></div>
+<script src="guion.js"></script><script src="timeline.js"></script><script src="lib.js"></script><script src="escenas.js"></script>
+<script>
+const qs=new URLSearchParams(location.search); const SID=qs.get("scene");
+ROOT=document.getElementById("content");
+const idx=GUION.findIndex(s=>s.id===SID), META=GUION[idx], T=TL[SID];
+const PREV=GUION[idx-1], NEXT=GUION[idx+1];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ,.% ]/g,"").replace(/[.,]$/,"");
+const K={D:T.dur, meta:META,
+ c:i=>{if(!T.segs[i]) throw new Error("cue "+i+" no existe en "+SID); return T.segs[i].t0;},
+ e:i=>T.segs[i].t1,
+ w:(i,word,k=0)=>{const ws=T.segs[i].w,n=norm(word);let hits=ws.filter(x=>norm(x[1])===n);if(hits.length<=k)hits=ws.filter(x=>norm(x[1]).includes(n));
+   if(hits.length<=k){console.warn("palabra no encontrada",SID,i,word);window.WARN=(window.WARN||[]).concat([SID+":"+i+":"+word]);return T.segs[i].t0;} return hits[k][0];}};
+chrome(META,T.dur);
+// fondo: círculos suaves que se mueven despacio (continuos entre escenas: dependen del tiempo global)
+(function(){const bg=document.getElementById("bgfx");const cs=[[1500,260,300,"#4a9eff"],[300,820,240,"#a67afd"],[1650,900,180,"#2ec4b6"]];
+ const els=cs.map(c=>box(0,0,c[2]*2,c[2]*2,"","",{borderRadius:"50%",background:`radial-gradient(circle,${c[3]}14 0%,${c[3]}00 70%)`},bg));
+ fx(t=>{const g=T.start+t;els.forEach((e,i)=>{const c=cs[i];e.style.transform=`translate(${c[0]-c[2]+60*Math.sin(g/9+i*2)}px,${c[1]-c[2]+40*Math.cos(g/11+i)}px)`;});});})();
+if(!SCENES[SID]) throw new Error("falta escena "+SID);
+SCENES[SID](K);
+subtitles(T.subs);
+const content=document.getElementById("content"), chromeEl=document.getElementById("chrome");
+const sameLabel=(a,b)=>a&&b&&a.etiqueta===b.etiqueta&&a.parte===b.parte&&a.id!=="portada"&&b.id!=="portada";
+fx(t=>{const a=clamp(t/.4),b=clamp((T.dur-t)/.45);content.style.opacity=easeInOut(Math.min(a,b));
+ const ca=sameLabel(PREV,META)?1:a, cb=sameLabel(META,NEXT)?1:b; chromeEl.style.opacity=easeInOut(Math.min(ca,cb));});
+function seek(t){for(const it of ITEMS)applyItem(it,t);for(const f of FX)f(t);}
+window.READY=(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));seek(0);return T.frames;})();
+</script></body></html>

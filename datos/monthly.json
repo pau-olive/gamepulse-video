@@ -1,0 +1,122 @@
+[
+ {
+  "m": "2025-09",
+  "activos": 8102,
+  "ingresos": 26434,
+  "conv": 17.5,
+  "crash": 1.45,
+  "crash_pc": 1.55,
+  "lat_latam": 81.6,
+  "fuera": 14.3,
+  "tickets1000": 101.6,
+  "sesiones": 10754
+ },
+ {
+  "m": "2025-10",
+  "activos": 10182,
+  "ingresos": 27940,
+  "conv": 14.27,
+  "crash": 1.64,
+  "crash_pc": 1.99,
+  "lat_latam": 81.7,
+  "fuera": 14.2,
+  "tickets1000": 81.4,
+  "sesiones": 13884
+ },
+ {
+  "m": "2025-11",
+  "activos": 12024,
+  "ingresos": 30068,
+  "conv": 13.03,
+  "crash": 1.71,
+  "crash_pc": 2.27,
+  "lat_latam": 82.2,
+  "fuera": 14.9,
+  "tickets1000": 76.1,
+  "sesiones": 17560
+ },
+ {
+  "m": "2025-12",
+  "activos": 11999,
+  "ingresos": 34330,
+  "conv": 13.39,
+  "crash": 1.48,
+  "crash_pc": 2.04,
+  "lat_latam": 81.6,
+  "fuera": 14.3,
+  "tickets1000": 73.7,
+  "sesiones": 17528
+ },
+ {
+  "m": "2026-01",
+  "activos": 12614,
+  "ingresos": 36254,
+  "conv": 13.0,
+  "crash": 1.44,
+  "crash_pc": 1.96,
+  "lat_latam": 82.1,
+  "fuera": 15.1,
+  "tickets1000": 77.2,
+  "sesiones": 18556
+ },
+ {
+  "m": "2026-02",
+  "activos": 12232,
+  "ingresos": 34266,
+  "conv": 13.38,
+  "crash": 1.38,
+  "crash_pc": 1.67,
+  "lat_latam": 81.8,
+  "fuera": 14.8,
+  "tickets1000": 74.5,
+  "sesiones": 17867
+ },
+ {
+  "m": "2026-03",
+  "activos": 22738,
+  "ingresos": 115610,
+  "conv": 13.07,
+  "crash": 2.79,
+  "crash_pc": 4.74,
+  "lat_latam": 117.2,
+  "fuera": 33.6,
+  "tickets1000": 109.3,
+  "sesiones": 41473
+ },
+ {
+  "m": "2026-04",
+  "activos": 23557,
+  "ingresos": 83138,
+  "conv": 11.04,
+  "crash": 3.17,
+  "crash_pc": 5.84,
+  "lat_latam": 117.0,
+  "fuera": 33.8,
+  "tickets1000": 70.9,
+  "sesiones": 47294
+ },
+ {
+  "m": "2026-05",
+  "activos": 24685,
+  "ingresos": 91128,
+  "conv": 10.91,
+  "crash": 1.89,
+  "crash_pc": 2.74,
+  "lat_latam": 91.1,
+  "fuera": 20.3,
+  "tickets1000": 62.4,
+  "sesiones": 51586
+ },
+ {
+  "m": "2026-06",
+  "activos": 25129,
+  "ingresos": 105446,
+  "conv": 11.31,
+  "crash": 1.77,
+  "crash_pc": 2.51,
+  "lat_latam": 86.8,
+  "fuera": 17.4,
+  "tickets1000": 61.3,
+  "sesiones": 53498
+ }
+]

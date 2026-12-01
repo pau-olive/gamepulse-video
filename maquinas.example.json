@@ -1,0 +1,20 @@
+{
+  "pc-sobremesa": {
+    "ssh": ["ssh", "-o", "BatchMode=yes", "usuario@pc-sobremesa.local"],
+    "so": "windows",
+    "python": "C:\\Python313\\python.exe",
+    "ffmpeg": "C:\\ffmpeg\\bin\\ffmpeg.exe",
+    "base": "C:\\gamepulse-video",
+    "codec": "nvenc",
+    "hilos": 6
+  },
+  "portatil": {
+    "ssh": ["ssh", "-o", "BatchMode=yes", "usuario@portatil.local"],
+    "so": "posix",
+    "python": "python3",
+    "ffmpeg": "ffmpeg",
+    "base": "~/gamepulse-video",
+    "codec": "x264",
+    "hilos": 4
+  }
+}

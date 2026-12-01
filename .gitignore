@@ -1,0 +1,13 @@
+work/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+*.mp4
+*.m4a
+*.mp3
+*.f32
+node_modules/
+maquinas.json
+.DS_Store

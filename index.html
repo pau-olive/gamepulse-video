@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GamePulse · vídeo generado por código (visor)</title>
+<style>
+:root{--bg:#0f172a;--panel:#111c33;--line:#24324f;--acc:#38bdf8;--txt:#e2e8f0;--mut:#94a3b8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{max-width:1280px;margin:0 auto;padding:22px 20px 8px}
+h1{margin:0;font-size:22px;font-weight:700}
+h1 span{color:var(--acc)}
+p.sub{margin:6px 0 0;color:var(--mut);font-size:14px;line-height:1.5}
+p.sub a{color:var(--acc)}
+main{max-width:1280px;margin:0 auto;padding:10px 20px 30px}
+#wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+#wrap iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+button,select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#0f172a;border-color:var(--acc);font-weight:700;min-width:96px}
+input[type=range]{flex:1;min-width:200px;accent-color:var(--acc)}
+#tiempo{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;min-width:110px;text-align:right}
+#total{color:var(--mut);font-size:13px;margin-top:10px}
+</style></head><body>
+<header>
+  <h1>GamePulse <span>·</span> vídeo explicativo generado por código</h1>
+  <p class="sub">Cada escena es HTML animado de forma determinista: <code>seek(t)</code> pinta el instante exacto.
+  Aquí se reproduce en el navegador, con subtítulos y sin voz. La voz y el MP4 se generan con el
+  pipeline del repositorio. <a href="https://github.com/pau-olive/gamepulse-video">Código en GitHub</a>.</p>
+</header>
+<main>
+  <div id="wrap"><iframe id="fr" title="Escena"></iframe></div>
+  <div class="bar">
+    <button id="ant" title="Escena anterior">Anterior</button>
+    <button id="play" class="pri">Reproducir</button>
+    <button id="sig" title="Escena siguiente">Siguiente</button>
+    <select id="esc" aria-label="Escena"></select>
+    <input id="pos" type="range" min="0" max="1000" value="0" aria-label="Posición">
+    <span id="tiempo">0:00 / 0:00</span>
+  </div>
+  <div id="total"></div>
+</main>
+<script src="src/guion.js"></script><script src="src/timeline.js"></script>
+<script>
+const fr = document.getElementById("fr"), wrap = document.getElementById("wrap");
+const sel = document.getElementById("esc"), pos = document.getElementById("pos"), btn = document.getElementById("play");
+const ids = GUION.map(s => s.id).filter(id => TL[id]);
+const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+ids.forEach((id, i) => { const s = GUION.find(g => g.id === id); const o = document.createElement("option");
+  o.value = id; o.textContent = `${fmt(TL[id].start)}  ${s.etiqueta || (s.parte ? "Parte " + s.parte : "Portada")}`; sel.appendChild(o); });
+const totalS = ids.reduce((a, id) => a + TL[id].dur, 0);
+document.getElementById("total").textContent = `${ids.length} escenas · ${fmt(totalS)} en total · 1920x1080 a 30 fps`;
+let cur = null, t = 0, playing = false, ready = false, last = 0;
+function escala() { fr.style.transform = `scale(${wrap.clientWidth / 1920})`; }
+addEventListener("resize", escala); escala();
+function cargar(id, autoplay) {
+  cur = id; t = 0; ready = false; sel.value = id;
+  fr.onload = async () => { await fr.contentWindow.READY; ready = true; pintar(); if (autoplay) setPlay(true); };
+  fr.src = "src/player.html?scene=" + encodeURIComponent(id);
+}
+function pintar() {
+  if (!ready) return;
+  fr.contentWindow.seek(t);
+  const d = TL[cur].dur; pos.value = Math.round(1000 * t / d);
+  document.getElementById("tiempo").textContent = `${fmt(TL[cur].start + t)} / ${fmt(totalS)}`;
+}
+function setPlay(v) { playing = v; btn.textContent = v ? "Pausa" : "Reproducir"; last = performance.now(); }
+function bucle(now) {
+  if (playing && ready) {
+    t += (now - last) / 1000;
+    if (t >= TL[cur].dur) { const i = ids.indexOf(cur); if (i + 1 < ids.length) { cargar(ids[i + 1], true); playing = false; } else { t = TL[cur].dur - 1 / 30; setPlay(false); } }
+    pintar();
+  }
+  last = now; requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+btn.onclick = () => setPlay(!playing);
+sel.onchange = () => cargar(sel.value, playing);
+pos.oninput = () => { t = TL[cur].dur * pos.value / 1000; pintar(); };
+document.getElementById("ant").onclick = () => { const i = ids.indexOf(cur); if (i > 0) cargar(ids[i - 1], playing); };
+document.getElementById("sig").onclick = () => { const i = ids.indexOf(cur); if (i + 1 < ids.length) cargar(ids[i + 1], playing); };
+addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); setPlay(!playing); } });
+const h = location.hash.slice(1); cargar(ids.includes(h) ? h : ids[0], false);
+</script>
+</body></html>
